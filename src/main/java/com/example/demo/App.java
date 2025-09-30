@@ -6,7 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import com.example.demo.dao.ItemRepository;
-import com.example.demo.model.Item;
+import com.example.demo.modelos.Item;
 
 @SpringBootApplication
 public class App implements CommandLineRunner {

@@ -1,47 +1,29 @@
 package com.example.demo.servicos;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dao.ItemRepository;
-import com.example.demo.exceptions.RecursoNaoEncontradoException;
-import com.example.demo.model.Item;
+import com.example.demo.modelos.Item;
 
 @Service
-public class ItemService {
+public class ItemService extends AbstractGenericService<Item, Long> {
 
     @Autowired
-    ItemRepository itemRepository;
+    private ItemRepository itemRepository;
 
-    public List<Item> findAll() {
-        return itemRepository.findAll();
+    @Override
+    protected JpaRepository<Item, Long> getRepository() {
+        return itemRepository;
     }
 
-    public Item findById(Long id) {
-        return itemRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Item com ID " + id + " não encontrado."));
-    }
-
-    public Item save(Item newItem) {
-        return itemRepository.save(newItem);
-    }
-
-    public Item update(Long id, Item newItem) {
-        return itemRepository.findById(id)
-                .map(item -> {
-                    item.setName(newItem.getName());
-                    item.setEmail(newItem.getEmail());
-                    return itemRepository.save(item);
-                })
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Item com ID " + id + " não encontrado."));
-    }
-
-    public void deleteById(Long id) {
-        if (!itemRepository.existsById(id)) {
-            throw new RecursoNaoEncontradoException("Item com ID " + id + " não encontrado.");
-        }
-        itemRepository.deleteById(id);
+    public Item criar(Item newItem) {
+        // Mapeia o DTO para a entidade, garantindo que o ID está null
+        Item item = new Item();
+        item.setName(newItem.getName());
+        item.setEmail(newItem.getEmail());
+        // chama o metodo da superclasse que faz as validações e persiste os dados
+        return super.criar(item);
     }
 }
